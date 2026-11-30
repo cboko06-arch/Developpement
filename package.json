@@ -1,0 +1,13 @@
+{
+  "name": "gestionnaire-taches",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Squelette du TP Gestionnaire de tâches",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
