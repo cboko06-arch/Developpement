@@ -1,8 +1,10 @@
 # Developpement
 
-## Gestionnaire de tâches — étape 2 : squelette
+## Gestionnaire de tâches
 
-Petite application web (HTML/CSS/JavaScript + Node.js/Express) pour apprendre les bases d’une API REST. Pour l’instant, seules la structure et une route de vérification sont en place : la gestion des tâches arrive à l’étape suivante.
+Petite application web (HTML/CSS/JavaScript + Node.js/Express) pour apprendre les bases d’une API REST.
+
+État actuel : **backend terminé** (CRUD + validation + sauvegarde JSON). Le frontend est encore celui du squelette, il sera développé à l’étape suivante.
 
 ### Prérequis
 
@@ -26,25 +28,61 @@ npm.cmd install
 npm start
 ```
 
-Puis ouvrir http://localhost:3000 dans le navigateur.
+Puis ouvrir http://localhost:3000 dans le navigateur. La route de santé est disponible sur http://localhost:3000/api/health.
 
-### Vérification rapide
+### Modèle d’une tâche
 
-- La page affiche `Frontend : OK ✅` et `Backend : Le backend fonctionne ✅`.
-- La route de santé répond aussi directement : http://localhost:3000/api/health
+| Champ | Type | Obligatoire | Exemple |
+|---|---|---|---|
+| `id` | nombre | oui (généré serveur) | `1` |
+| `title` | texte | oui | `Réviser le chapitre 3` |
+| `description` | texte | non (`""`) | `Focus sur les tableaux` |
+| `dueDate` | `AAAA-MM-JJ` ou `null` | non | `2026-12-05` |
+| `completed` | booléen | oui (`false` par défaut) | `false` |
+| `createdAt` | date ISO | oui (généré serveur) | `2026-11-30T14:05:00.000Z` |
 
-### Structure
+### Routes de l’API
+
+| Action | Méthode et route | Corps envoyé | Réponse |
+|---|---|---|---|
+| Santé | `GET /api/health` | — | `200` + `{ status: "ok" }` |
+| Toutes les tâches | `GET /api/tasks` | — | `200` + tableau |
+| Une tâche | `GET /api/tasks/:id` | — | `200` + tâche, `404` si absente |
+| Ajouter | `POST /api/tasks` | `{ "title": "...", "description": "...", "dueDate": "..." }` | `201` + tâche créée |
+| Modifier | `PUT /api/tasks/:id` | champs à changer, ex. `{ "completed": true }` | `200` + tâche modifiée |
+| Terminer / rouvrir | `PATCH /api/tasks/:id/complete` | `{}` ou `{ "completed": false }` | `200` + tâche |
+| Supprimer | `DELETE /api/tasks/:id` | — | `204` (sans contenu) |
+
+Messages d’erreur :
+
+- `400` + `{ "errors": [...] }` pour les données invalides (titre vide, type incorrect, date mal formatée, champ inconnu, JSON cassé).
+- `404` + `{ "error": "..." }` pour un id introuvable ou une route API inconnue.
+- `500` + `{ "error": "..." }` si le fichier de sauvegarde est illisible.
+
+### Structure des fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `package.json` | Déclare le projet, la dépendance Express et la commande `npm start`. |
-| `server.js` | Démarre le serveur, sert `public/` et répond à `/api/health`. |
-| `public/index.html` | La page affichée dans le navigateur. |
-| `public/styles.css` | Le style simple de la page. |
-| `public/app.js` | Vérifie le frontend et appelle `/api/health` avec `fetch`. |
-| `data/tasks.json` | Fichier de sauvegarde vide (`[]`), utilisé plus tard pour les tâches. |
-| `.gitignore` | Empêche d’envoyer `node_modules/` sur GitHub. |
+| `package.json` | Dépendance Express et commande `npm start`. |
+| `package-lock.json` | Versions exactes des dépendances (généré par npm). |
+| `server.js` | Serveur : routes API, validation, lecture/écriture de `tasks.json`, fichiers statiques. |
+| `public/index.html` | Page du squelette (inchangée pour l’instant). |
+| `public/styles.css` | Style du squelette (inchangé). |
+| `public/app.js` | Vérifie le front et appelle `/api/health` (inchangé). |
+| `data/tasks.json` | Sauvegarde des tâches ; se remplit quand tu utilises l’API. |
+| `.gitignore` | Exclut `node_modules/`. |
+
+### Tester l’API (PowerShell)
+
+```powershell
+Invoke-RestMethod http://localhost:3000/api/tasks
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/tasks -ContentType 'application/json' -Body '{"title":"Réviser le chapitre 3","description":"Focus tableaux","dueDate":"2026-12-05"}'
+Invoke-RestMethod http://localhost:3000/api/tasks/1
+Invoke-RestMethod -Method Put -Uri http://localhost:3000/api/tasks/1 -ContentType 'application/json' -Body '{"title":"Réviser le chapitre 4"}'
+Invoke-RestMethod -Method Patch -Uri http://localhost:3000/api/tasks/1/complete -ContentType 'application/json' -Body '{}'
+Invoke-WebRequest -Method Delete -Uri http://localhost:3000/api/tasks/1
+```
 
 ### Étape suivante
 
-Développement du backend : routes `GET`, `POST`, `PUT`, `DELETE` et lecture/écriture de `data/tasks.json`.
+Développement du frontend : formulaire, liste, filtres, boutons et appels `fetch` vers ces routes.
