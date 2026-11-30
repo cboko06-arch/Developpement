@@ -7,12 +7,79 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="container">
-    <h1>Gestionnaire de tâches</h1>
-    <p class="hint">Squelette du projet : les fonctionnalités arriveront à l’étape suivante.</p>
-    <p id="frontend-status">Frontend : chargement…</p>
-    <p id="backend-status">Backend : vérification…</p>
-  </main>
+  <div class="app">
+    <header class="app-header">
+      <h1>Gestionnaire de tâches</h1>
+      <p class="subtitle">Ajoute, organise et termine tes tâches du jour.</p>
+    </header>
+
+    <section class="card" aria-labelledby="add-title">
+      <h2 id="add-title">Nouvelle tâche</h2>
+
+      <form id="add-form" class="task-form">
+        <div class="field">
+          <label for="new-title">Titre <span class="required">*</span></label>
+          <input id="new-title" name="title" type="text" maxlength="120" placeholder="Ex. Réviser le chapitre 3" required>
+        </div>
+
+        <div class="field">
+          <label for="new-description">Description (facultative)</label>
+          <textarea id="new-description" name="description" rows="3" placeholder="Quelques détails…"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="new-due-date">Date limite (facultative)</label>
+            <input id="new-due-date" name="dueDate" type="date">
+          </div>
+          <button type="submit" class="btn btn-primary">Ajouter la tâche</button>
+        </div>
+      </form>
+
+      <form id="edit-form" class="task-form" hidden>
+        <h2>Modifier la tâche</h2>
+        <input id="edit-id" type="hidden">
+
+        <div class="field">
+          <label for="edit-title">Titre <span class="required">*</span></label>
+          <input id="edit-title" type="text" maxlength="120" required>
+        </div>
+
+        <div class="field">
+          <label for="edit-description">Description (facultative)</label>
+          <textarea id="edit-description" rows="3"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="edit-due-date">Date limite (facultative)</label>
+            <input id="edit-due-date" type="date">
+          </div>
+          <div class="button-pair">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <button type="button" id="cancel-edit" class="btn btn-ghost">Annuler</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="toolbar" aria-label="Filtres et messages">
+      <div class="filters" role="group" aria-label="Filtrer les tâches">
+        <button type="button" class="filter active" data-filter="all" aria-pressed="true">Toutes <span class="count" id="count-all">0</span></button>
+        <button type="button" class="filter" data-filter="todo" aria-pressed="false">À faire <span class="count" id="count-todo">0</span></button>
+        <button type="button" class="filter" data-filter="done" aria-pressed="false">Terminées <span class="count" id="count-done">0</span></button>
+      </div>
+
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card list-card" aria-labelledby="list-title">
+      <h2 id="list-title">Mes tâches</h2>
+      <ul id="task-list" class="task-list">
+        <li class="empty">Chargement des tâches…</li>
+      </ul>
+    </section>
+  </div>
 
   <script src="app.js" defer></script>
 </body>
